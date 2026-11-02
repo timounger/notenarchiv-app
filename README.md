@@ -92,13 +92,20 @@ Unten in der Leiste, wie bei TikTok:
 - **＋** - ein neues Stück eintragen (`/neu/`). Das darf jeder mit Namen,
   auch mit Video. Ändern und Löschen bleibt der Verwaltung. Beim Tippen des
   Titels zeigt das Formular ähnliche Stücke, damit nichts doppelt kommt.
-- **Posteingang** - oben angeheftet der Chat **📣 News vom Archiv**: lesen
-  alle, schreiben und löschen nur angemeldete Verwalter. Darunter, was die
-  anderen tun: Likes, Bewertungen, Kommentare und neue Stücke, die neuesten
-  zuerst (`/posteingang/`). Gibt es Neues seit dem letzten Öffnen (gemerkt pro
+- **Posteingang** (`/posteingang/`) - oben drei angeheftete Gruppen:
+  - **📣 News vom Archiv**: lesen alle, schreiben und löschen nur angemeldete
+    Verwalter.
+  - **⭐ Bewertungen**: einmal am Tag (nach Ablauf des Tages) eine Nachricht,
+    wie viele neue Likes und Bewertungen es gab - nur die Anzahl, keine
+    Namen. Tage ohne Likes und Bewertungen bekommen keine Nachricht.
+  - **🎵 Neue Musikstücke**: einmal am Tag die Liste der Stücke, die an dem
+    Tag neu ins Archiv kamen (nach `added`; der erste Tag, der Grundbestand,
+    zählt nicht). Ein Tipp auf ein Stück öffnet es in Play.
+
+  Darunter die Kommentare der anderen, die neuesten zuerst; ein Tipp öffnet
+  das Stück in Play. Gibt es Neues seit dem letzten Öffnen (gemerkt pro
   Gerät), hat das Vereinslogo oben links in Play einen roten Punkt (Tipp
-  darauf öffnet den Posteingang), und die Leiste zeigt die Anzahl. Ein Tipp
-  auf einen Eintrag öffnet das Stück in Play.
+  darauf öffnet den Posteingang), und die Leiste zeigt die Anzahl.
 - **Profil** (`/profil/`) - oben der eigene Name (Stift zum Ändern) und ein
   rundes Profilbild (nur auf diesem Gerät gespeichert, Initialen ohne Bild),
   darunter wie viele Stücke man angesehen, bewertet und geliked hat, jeweils

@@ -25,25 +25,33 @@ const MAX_PREVIEW = 90;
 const REFUSED =
   "Abgelehnt - sind die Regeln aus database.rules.json veröffentlicht?";
 
+/** Title of the admins' news chat. */
+export const NEWS_TITLE = `📣 News vom ${CLUB.appName}`;
+
 /**
- * The pinned card that opens the chat.
+ * A pinned card in the inbox that opens one of its groups.
  *
- * @param props - the messages, whether there is something new, the time to
- *   count from, and what to do when tapped
+ * @param props - the group's title, a preview of its last message and when
+ *   that came, whether there is something new, the time to count from, and
+ *   what to do when tapped
  * @returns the card
  */
-export function NewsCard({
-  messages,
+export function GroupCard({
+  title,
+  preview,
+  last,
   unread,
   now,
   onOpen,
 }: {
-  readonly messages: readonly Announcement[];
+  readonly title: string;
+  /** The last message, shortened by the card; undefined while there is none. */
+  readonly preview: string | undefined;
+  readonly last: number | undefined;
   readonly unread: boolean;
   readonly now: number;
   readonly onOpen: () => void;
 }): ReactElement {
-  const last = messages.at(-1);
   return (
     <button
       type="button"
@@ -62,17 +70,17 @@ export function NewsCard({
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-baseline gap-2">
-          <strong className="truncate">📣 News vom {CLUB.appName}</strong>
+          <strong className="truncate">{title}</strong>
           {last !== undefined && (
             <span className="ml-auto shrink-0 text-xs text-white/40">
-              {timeAgo(last.at, now)}
+              {timeAgo(last, now)}
             </span>
           )}
         </span>
         <span className="block truncate text-sm text-white/60">
-          {last === undefined
+          {preview === undefined
             ? "Noch keine Nachrichten."
-            : last.text.slice(0, MAX_PREVIEW)}
+            : preview.slice(0, MAX_PREVIEW)}
         </span>
       </span>
       <span className="text-white/40" aria-hidden>
@@ -146,20 +154,7 @@ export function NewsChat({
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center gap-3">
-        <button
-          type="button"
-          aria-label="Zurück"
-          onClick={onBack}
-          className="flex size-9 items-center justify-center rounded-full bg-white/10 text-xl"
-        >
-          ‹
-        </button>
-        <ClubLogo className="size-9" />
-        <h1 className="truncate text-xl font-black tracking-tight">
-          📣 News vom {CLUB.appName}
-        </h1>
-      </div>
+      <ChatHeader title={NEWS_TITLE} onBack={onBack} />
 
       {messages.length === 0 && (
         <p className="text-white/60">
@@ -273,6 +268,35 @@ export function NewsChat({
           Nur die Verwaltung schreibt hier.
         </p>
       )}
+    </div>
+  );
+}
+
+/**
+ * The top line of an open group: back, the club logo and the title.
+ *
+ * @param props - the group's title and how to go back
+ * @returns the header
+ */
+export function ChatHeader({
+  title,
+  onBack,
+}: {
+  readonly title: string;
+  readonly onBack: () => void;
+}): ReactElement {
+  return (
+    <div className="flex items-center gap-3">
+      <button
+        type="button"
+        aria-label="Zurück"
+        onClick={onBack}
+        className="flex size-9 items-center justify-center rounded-full bg-white/10 text-xl"
+      >
+        ‹
+      </button>
+      <ClubLogo className="size-9" />
+      <h1 className="truncate text-xl font-black tracking-tight">{title}</h1>
     </div>
   );
 }

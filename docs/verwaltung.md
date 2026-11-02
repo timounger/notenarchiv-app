@@ -105,7 +105,8 @@ wenn im Repository 60 Tage lang nichts gepusht wurde. Dann unter **Actions
 - **News-Chat:** Oben im Posteingang steht "📣 News vom Archiv". Angemeldete
   Verwalter sehen dort ein Feld zum Schreiben und bei jeder Nachricht
   "Löschen". Alle anderen lesen nur. Neue Nachrichten lassen das Vereinslogo
-  in Play mit einem roten Punkt aufleuchten.
+  in Play mit einem roten Punkt aufleuchten. Die Gruppen "⭐ Bewertungen" und
+  "🎵 Neue Musikstücke" darunter schreibt das Archiv selbst, einmal am Tag.
 
 - **Neue Stücke von Musikern:** Über das **＋** unten kann jeder ein Stück
   eintragen. Ändern oder löschen kann es danach nur die Verwaltung. Wer so ein

@@ -16,6 +16,18 @@ Versionsnummern: `Haupt.Neben.Fehler` - `1.2.3`
 - **Neben** (1.1.0): neue Funktionen.
 - **Fehler** (1.0.1): nur Korrekturen.
 
+## 1.0.1
+
+Regeln bleiben unverändert.
+
+- Posteingang anonymer: Likes und Bewertungen erscheinen nicht mehr einzeln
+  mit Namen, sondern einmal am Tag als Anzahl in der neuen Gruppe
+  **⭐ Bewertungen** (Tage ohne Likes und Bewertungen ohne Nachricht)
+- Posteingang: neue Gruppe **🎵 Neue Musikstücke** listet einmal am Tag
+  jedes neu hinzugekommene Stück
+- **📣 News vom Archiv** bleibt der Chat, in dem nur Verwalter schreiben;
+  darunter stehen weiter die Kommentare der anderen
+
 ## 1.0.0
 
 Erste Version als eigenständige App für beliebige Vereine.

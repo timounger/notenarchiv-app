@@ -1,13 +1,18 @@
 /**
- * The inbox: what the others did in the archive, newest first.
+ * The inbox: the admins' news chat, a daily count of new likes and ratings,
+ * a daily list of new pieces, and the others' comments.
  *
  * @module
  * @remarks
  * Likes and ratings carry no time themselves, so whenever somebody likes,
  * rates or adds a piece the archive also notes when, under
  * `notenarchiv/news/{songId}/{personId}/{kind}` - see archive-store.ts.
- * Taking a like or a rating back removes its note again. Comments bring
- * their own time and are read as they are.
+ * Taking a like or a rating back removes its note again. The inbox only
+ * counts these notes per day and never shows whose they are. Comments
+ * bring their own time and are read as they are.
+ *
+ * The daily messages are worked out in the browser, by local day: a day
+ * gets its message once it is over, a day without news gets none.
  *
  * Which news the visitor has seen is kept in this browser only.
  */
@@ -28,19 +33,15 @@ export type NewsTimes = Readonly<
   Record<string, Readonly<Record<string, Partial<Record<NewsKind, number>>>>>
 >;
 
-/** One entry of the inbox. */
+/** A comment of somebody else, as the inbox lists it. */
 export type NewsItem = {
   /** Unique within the inbox, for React keys. */
   readonly key: string;
-  readonly kind: NewsKind | "comment";
   readonly song: Song;
-  /** The person's name as they gave it. */
+  /** The name the writer gave. */
   readonly name: string;
   readonly at: number;
-  /** The stars of a rating. */
-  readonly stars?: number;
-  /** The text of a comment. */
-  readonly text?: string;
+  readonly text: string;
 };
 
 /** What the inbox is built from - the archive's state. */
@@ -49,8 +50,27 @@ export type NewsSources = {
   readonly news: NewsTimes;
   readonly comments: AllComments;
   readonly votes: AllVotes;
-  readonly people: Readonly<Record<string, string>>;
   readonly me: string;
+};
+
+/** One day's count of new likes and ratings, without names. */
+export type RatingDigest = {
+  /** The day, `YYYY-MM-DD`; unique, for React keys. */
+  readonly day: string;
+  /** When the day ended, which counts as the time of the message. */
+  readonly at: number;
+  readonly likes: number;
+  readonly ratings: number;
+};
+
+/** The pieces that came into the archive on one day. */
+export type SongDigest = {
+  /** The day, `YYYY-MM-DD`; unique, for React keys. */
+  readonly day: string;
+  /** When the day ended, which counts as the time of the message. */
+  readonly at: number;
+  /** The pieces, by archive number and title. */
+  readonly songs: readonly Song[];
 };
 
 /** A message of the archive's news chat, written by an admin. */
@@ -65,7 +85,7 @@ export type Announcement = {
 /** Longest news message, as the database rules allow. */
 export const MAX_ANNOUNCEMENT = 1000;
 
-/** Most entries the inbox shows. */
+/** Most comments the inbox shows. */
 export const MAX_NEWS = 200;
 
 /** Local key of the time the visitor last opened the inbox. */
@@ -74,54 +94,23 @@ const SEEN_KEY = storageKey("news", "seen");
 /** Schema version of the local entry. */
 const SEEN_VERSION = 1;
 
-/** Name shown for a person whose device has not registered a name. */
-const UNKNOWN_NAME = "Jemand";
-
 /**
- * The inbox's entries.
+ * The others' comments for the inbox.
  *
  * @param sources - the archive's state
- * @returns what the others did, newest first, at most {@link MAX_NEWS}
+ * @returns the comments, newest first, at most {@link MAX_NEWS}
  * @remarks
- * The visitor's own doings and pieces no longer shown are left out.
+ * The visitor's own comments and pieces no longer shown are left out.
  */
 export function newsItems(sources: NewsSources): readonly NewsItem[] {
   const songs = new Map(sources.songs.map((song) => [song.id, song]));
   const items: NewsItem[] = [];
-  const nameOf = (person: string) => sources.people[person] ?? UNKNOWN_NAME;
-
-  for (const [songId, byPerson] of Object.entries(sources.news)) {
-    const song = songs.get(songId);
-    for (const [person, times] of Object.entries(byPerson ?? {})) {
-      if (song !== undefined && person !== sources.me) {
-        for (const kind of NEWS_KINDS) {
-          const at = times?.[kind];
-          const stars = sources.votes[songId]?.[person];
-          if (
-            typeof at === "number" &&
-            (kind !== "rating" || stars !== undefined)
-          ) {
-            items.push({
-              key: `${kind}/${songId}/${person}`,
-              kind,
-              song,
-              name: nameOf(person),
-              at,
-              ...(kind === "rating" ? { stars } : {}),
-            });
-          }
-        }
-      }
-    }
-  }
-
   for (const [songId, byId] of Object.entries(sources.comments)) {
     const song = songs.get(songId);
     for (const [id, comment] of Object.entries(byId ?? {})) {
       if (song !== undefined && comment.person !== sources.me) {
         items.push({
-          key: `comment/${songId}/${id}`,
-          kind: "comment",
+          key: `${songId}/${id}`,
           song,
           name: comment.name,
           at: comment.at,
@@ -130,8 +119,89 @@ export function newsItems(sources: NewsSources): readonly NewsItem[] {
       }
     }
   }
-
   return items.sort((a, b) => b.at - a.at).slice(0, MAX_NEWS);
+}
+
+/**
+ * How many likes and ratings came in per day.
+ *
+ * @param sources - the archive's state
+ * @param now - the current time; today is left out until it is over
+ * @returns one message per past day with at least one like or rating,
+ *   oldest first
+ * @remarks
+ * Everybody's likes and ratings count, the visitor's own too. Taken back
+ * ones and those of pieces no longer shown do not. A changed rating counts
+ * on the day it was changed.
+ */
+export function ratingDigests(
+  sources: NewsSources,
+  now: number,
+): readonly RatingDigest[] {
+  const shown = new Set(sources.songs.map((song) => song.id));
+  const today = dayKey(now);
+  const counts = new Map<string, { likes: number; ratings: number }>();
+  const count = (at: number | undefined, field: "likes" | "ratings") => {
+    const day = at === undefined ? today : dayKey(at);
+    if (day < today) {
+      const entry = counts.get(day) ?? { likes: 0, ratings: 0 };
+      entry[field] += 1;
+      counts.set(day, entry);
+    }
+  };
+
+  for (const [songId, byPerson] of Object.entries(sources.news)) {
+    if (shown.has(songId)) {
+      for (const [person, times] of Object.entries(byPerson ?? {})) {
+        count(times?.like, "likes");
+        if (sources.votes[songId]?.[person] !== undefined) {
+          count(times?.rating, "ratings");
+        }
+      }
+    }
+  }
+
+  return [...counts]
+    .map(([day, entry]) => ({ day, at: endOfDay(day), ...entry }))
+    .sort((a, b) => a.day.localeCompare(b.day));
+}
+
+/**
+ * Which pieces came in per day.
+ *
+ * @param songs - the pieces shown
+ * @param now - the current time; today is left out until it is over
+ * @returns one message per past day with new pieces, oldest first
+ * @remarks
+ * Goes by the day each piece came in (`added`). The earliest day is when
+ * the archive was filled first and is left out - that is the stock, not
+ * news.
+ */
+export function songDigests(
+  songs: readonly Song[],
+  now: number,
+): readonly SongDigest[] {
+  const today = dayKey(now);
+  const byDay = new Map<string, Song[]>();
+  for (const song of songs) {
+    if (song.added !== undefined) {
+      byDay.set(song.added, [...(byDay.get(song.added) ?? []), song]);
+    }
+  }
+  const first = [...byDay.keys()].sort()[0];
+  return [...byDay]
+    .filter(([day]) => day !== first && day < today)
+    .map(([day, list]) => ({
+      day,
+      at: endOfDay(day),
+      songs: list.sort(
+        (a, b) =>
+          (a.number ?? "").localeCompare(b.number ?? "", "de", {
+            numeric: true,
+          }) || a.title.localeCompare(b.title, "de"),
+      ),
+    }))
+    .sort((a, b) => a.day.localeCompare(b.day));
 }
 
 /**
@@ -161,16 +231,22 @@ export function validAnnouncements(value: unknown): readonly Announcement[] {
  *
  * @param sources - the archive's state, with the news chat
  * @param lastSeen - when the inbox was opened last, 0 while unknown
- * @returns the number of new entries and news messages
+ * @param now - the current time, for the daily messages
+ * @returns the number of new comments and of new messages in the three
+ *   groups
  */
 export function unreadCount(
   sources: NewsSources & { readonly announcements: readonly Announcement[] },
   lastSeen: number,
+  now: number = Date.now(),
 ): number {
-  return lastSeen === 0
-    ? 0
-    : newsItems(sources).filter((item) => item.at > lastSeen).length +
-        sources.announcements.filter((message) => message.at > lastSeen).length;
+  const entries = [
+    ...newsItems(sources),
+    ...sources.announcements,
+    ...ratingDigests(sources, now),
+    ...songDigests(sources.songs, now),
+  ];
+  return lastSeen === 0 ? 0 : entries.filter(({ at }) => at > lastSeen).length;
 }
 
 /**
@@ -247,6 +323,20 @@ function subscribeSeen(listener: () => void): () => void {
     listener();
   }
   return () => seenListeners.delete(listener);
+}
+
+/** The local day of a time, `YYYY-MM-DD`. */
+function dayKey(at: number): string {
+  const date = new Date(at);
+  return [date.getFullYear(), date.getMonth() + 1, date.getDate()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join("-");
+}
+
+/** The local midnight that ends a day given as `YYYY-MM-DD`. */
+function endOfDay(day: string): number {
+  const [year, month, date] = day.split("-").map(Number);
+  return new Date(year, month - 1, date + 1).getTime();
 }
 
 /** A value as a plain object, or an empty one. */
