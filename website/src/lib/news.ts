@@ -61,6 +61,8 @@ export type RatingDigest = {
   readonly at: number;
   readonly likes: number;
   readonly ratings: number;
+  /** How many people gave them - just the number, never who. */
+  readonly people: number;
 };
 
 /** The pieces that came into the archive on one day. */
@@ -84,6 +86,41 @@ export type Announcement = {
 
 /** Longest news message, as the database rules allow. */
 export const MAX_ANNOUNCEMENT = 1000;
+
+/** The groups at the top of the inbox, each a chat of its own. */
+export type InboxGroup = "news" | "ratings" | "songs";
+
+/** Every inbox group, by the name it has in the address. */
+const INBOX_GROUPS: readonly InboxGroup[] = ["news", "ratings", "songs"];
+
+/**
+ * The inbox group named in the address hash.
+ *
+ * @param hash - the hash without its `#`, or null during the prerender
+ * @returns the open group, or null for the overview
+ * @remarks
+ * An open group has its own address (`/posteingang#news`), so the browser's
+ * back button closes it instead of leaving the inbox.
+ */
+export function inboxGroup(hash: string | null): InboxGroup | null {
+  return INBOX_GROUPS.find((group) => group === hash) ?? null;
+}
+
+/**
+ * The inbox groups in the order they are listed, as in any messenger.
+ *
+ * @param lasts - when each group got its last message, if it has any
+ * @returns the group with the newest message first; groups without any
+ *   last; on a tie the usual order (news, ratings, songs)
+ */
+export function groupOrder(
+  lasts: Readonly<Record<InboxGroup, number | undefined>>,
+): readonly InboxGroup[] {
+  // The sort is stable, so a tie keeps the order of INBOX_GROUPS.
+  return [...INBOX_GROUPS].sort(
+    (a, b) => (lasts[b] ?? -Infinity) - (lasts[a] ?? -Infinity),
+  );
+}
 
 /** Most comments the inbox shows. */
 export const MAX_NEWS = 200;
@@ -140,12 +177,24 @@ export function ratingDigests(
 ): readonly RatingDigest[] {
   const shown = new Set(sources.songs.map((song) => song.id));
   const today = dayKey(now);
-  const counts = new Map<string, { likes: number; ratings: number }>();
-  const count = (at: number | undefined, field: "likes" | "ratings") => {
+  const counts = new Map<
+    string,
+    { likes: number; ratings: number; givers: Set<string> }
+  >();
+  const count = (
+    at: number | undefined,
+    field: "likes" | "ratings",
+    person: string,
+  ) => {
     const day = at === undefined ? today : dayKey(at);
     if (day < today) {
-      const entry = counts.get(day) ?? { likes: 0, ratings: 0 };
+      const entry = counts.get(day) ?? {
+        likes: 0,
+        ratings: 0,
+        givers: new Set<string>(),
+      };
       entry[field] += 1;
+      entry.givers.add(person);
       counts.set(day, entry);
     }
   };
@@ -153,16 +202,23 @@ export function ratingDigests(
   for (const [songId, byPerson] of Object.entries(sources.news)) {
     if (shown.has(songId)) {
       for (const [person, times] of Object.entries(byPerson ?? {})) {
-        count(times?.like, "likes");
+        count(times?.like, "likes", person);
         if (sources.votes[songId]?.[person] !== undefined) {
-          count(times?.rating, "ratings");
+          count(times?.rating, "ratings", person);
         }
       }
     }
   }
 
+  // Only the number of people leaves here, so the message names nobody.
   return [...counts]
-    .map(([day, entry]) => ({ day, at: endOfDay(day), ...entry }))
+    .map(([day, { likes, ratings, givers }]) => ({
+      day,
+      at: endOfDay(day),
+      likes,
+      ratings,
+      people: givers.size,
+    }))
     .sort((a, b) => a.day.localeCompare(b.day));
 }
 

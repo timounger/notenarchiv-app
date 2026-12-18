@@ -5,6 +5,8 @@
  */
 import { describe, expect, it } from "vitest";
 import {
+  groupOrder,
+  inboxGroup,
   newsItems,
   ratingDigests,
   songDigests,
@@ -48,7 +50,24 @@ describe("inbox", () => {
 
   it("counts likes and ratings per finished day, without names", () => {
     expect(ratingDigests(sources, now)).toEqual([
-      { day: "2026-11-01", at: at(2, 0), likes: 2, ratings: 1 },
+      { day: "2026-11-01", at: at(2, 0), likes: 2, ratings: 1, people: 2 },
+    ]);
+  });
+
+  it("counts each person once a day, however much they gave", () => {
+    const busy = {
+      ...sources,
+      news: validNews({
+        [a.id]: { anna: { like: at(1, 9), rating: at(1, 10) } },
+        [b.id]: { anna: { like: at(1, 11) }, ben: { like: at(2, 9) } },
+      }),
+      votes: { [a.id]: { anna: 5 } },
+    };
+    expect(
+      ratingDigests(busy, now).map((digest) => [digest.day, digest.people]),
+    ).toEqual([
+      ["2026-11-01", 1],
+      ["2026-11-02", 1],
     ]);
   });
 
@@ -77,5 +96,43 @@ describe("inbox", () => {
     const all = { ...sources, announcements: [] };
     expect(unreadCount(all, at(1, 12), now)).toBe(2);
     expect(unreadCount(all, 0, now)).toBe(0);
+  });
+});
+
+describe("inboxGroup", () => {
+  it("opens the group named in the address", () => {
+    expect(inboxGroup("news")).toBe("news");
+    expect(inboxGroup("ratings")).toBe("ratings");
+    expect(inboxGroup("songs")).toBe("songs");
+  });
+
+  it("shows the overview for anything else", () => {
+    expect(inboxGroup("")).toBeNull();
+    expect(inboxGroup(null)).toBeNull();
+    expect(inboxGroup("1001-a-banda")).toBeNull();
+  });
+});
+
+describe("groupOrder", () => {
+  it("puts the group with the newest message first", () => {
+    expect(groupOrder({ news: 1, ratings: 3, songs: 2 })).toEqual([
+      "ratings",
+      "songs",
+      "news",
+    ]);
+  });
+
+  it("puts groups without messages last, in their usual order", () => {
+    expect(
+      groupOrder({ news: undefined, ratings: undefined, songs: 5 }),
+    ).toEqual(["songs", "news", "ratings"]);
+  });
+
+  it("keeps the usual order on a tie", () => {
+    expect(groupOrder({ news: 4, ratings: 4, songs: 4 })).toEqual([
+      "news",
+      "ratings",
+      "songs",
+    ]);
   });
 });

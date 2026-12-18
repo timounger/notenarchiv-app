@@ -57,7 +57,6 @@ const FULL_WIDTH = "max(100cqw, calc(100cqh * 16 / 9))";
 
 /** How often the page asks the player to report, until it answers. */
 const LISTEN_RETRY_MS = 500;
-const LISTEN_TRIES = 10;
 
 /** What one player message says; each part only if it says it. */
 export type PlayerInfo = {
@@ -122,7 +121,8 @@ export function YouTubeFrame({
  * @param onInfo - called with each report: state, time, length
  * @remarks
  * The player only reports once asked to, and only hears the question after
- * it has loaded - so it is asked every half second until it answers.
+ * it has loaded - so it is asked every half second until it answers, however
+ * long that takes.
  */
 export function usePlayerReports(
   frame: RefObject<HTMLIFrameElement | null>,
@@ -132,12 +132,9 @@ export function usePlayerReports(
 
   useEffect(() => {
     const player = frame.current;
-    let tries = 0;
+    // No limit: on a slow first visit the player may take longer than any
+    // fixed wait to load, and one that is never asked never reports.
     const timer = setInterval(() => {
-      tries += 1;
-      if (tries > LISTEN_TRIES) {
-        clearInterval(timer);
-      }
       player?.contentWindow?.postMessage(
         JSON.stringify({ event: "listening", id: 1, channel: "widget" }),
         "*",

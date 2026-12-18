@@ -33,6 +33,27 @@ body {
   }
 }
 
+/* "Tippen für Ton": a gentle swell, so it catches the eye on any video. */
+@theme {
+  --animate-sound-hint: sound-hint 1.6s ease-in-out infinite;
+
+  @keyframes sound-hint {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.08);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sound-hint {
+    animation: none;
+  }
+}
+
 /* The YouTube frame of a card (see components/youtube-frame.tsx). On a card
    higher than wide - a phone held upright - only a strip of the video shows,
    the one just left of its middle, so YouTube's own button in the middle

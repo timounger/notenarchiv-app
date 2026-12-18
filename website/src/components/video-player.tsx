@@ -19,6 +19,7 @@ import {
   thumbnailUrl,
   type FixedMedia,
 } from "@/lib/media";
+import { mustGoSilent, PLAYER, playerStill } from "@/lib/playback";
 import { useSettings } from "@/lib/settings";
 import { command, YouTubeFrame, type PlayerInfo } from "./youtube-frame";
 
@@ -46,12 +47,6 @@ const MAX_DRIFT_S = 3;
 /** How often the video on screen is checked for standing still. */
 const KEEP_PLAYING_MS = 1000;
 
-/**
- * Checks in a row a video may stand still before it is started silently -
- * then its sound is taken to be blocked until the first touch.
- */
-const SILENT_AFTER_TRIES = 3;
-
 /** Longest pause between the two taps of a double tap. */
 const DOUBLE_TAP_MS = 280;
 
@@ -66,13 +61,6 @@ const SECONDS_PER_MINUTE = 60;
 
 /** Digits of the seconds in the time display. */
 const SECOND_DIGITS = 2;
-
-/** States the YouTube player reports. */
-const PLAYER = {
-  ended: 0,
-  playing: 1,
-  buffering: 3,
-} as const;
 
 /** What the player last reported. */
 type Report = {
@@ -174,6 +162,8 @@ export function VideoPlayer({
   const frame = useRef<HTMLIFrameElement | null>(null);
   // Read and written per message, which may come faster than renders.
   const lastState = useRef(-1);
+  // Whether the current player has reported anything yet.
+  const answered = useRef(false);
   const slowed = useRef(false);
   const jumped = useRef(false);
   const tapTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -183,7 +173,7 @@ export function VideoPlayer({
   const held = useRef(false);
   // Paused on purpose by a tap - then the video is left standing.
   const userPaused = useRef(false);
-  // How many checks in a row found the video standing still.
+  // How many checks in a row found the video not moving.
   const stalls = useRef(0);
 
   /** Sends a command to the player. */
@@ -196,6 +186,7 @@ export function VideoPlayer({
   /** Loads the player anew, starting by itself at a second. */
   const reload = (at: number, silent: boolean) => {
     lastState.current = -1;
+    answered.current = false;
     slowed.current = false;
     setReport((previous) => ({ ...previous, time: at, started: false }));
     setPlayer((previous) => ({
@@ -211,6 +202,7 @@ export function VideoPlayer({
   const onInfo = (info: PlayerInfo) => {
     const state = info.state ?? lastState.current;
     const duration = info.duration ?? 0;
+    answered.current = true;
     if (
       plan.startFor !== null &&
       !jumped.current &&
@@ -252,18 +244,19 @@ export function VideoPlayer({
   // paused it is started again - a player loaded ahead may not have started
   // yet, and some phone browsers stop a video when it gets its sound by
   // script. If it will not play with sound, the browser wants a touch first:
-  // it then plays silently until one.
+  // it then plays silently until one - see mustGoSilent, which gives a player
+  // still loading much longer before deciding so.
   const keepPlaying = useEffectEvent(() => {
-    const state = lastState.current;
-    const standing =
-      state !== PLAYER.playing &&
-      state !== PLAYER.buffering &&
-      state !== PLAYER.ended;
-    if (!standing || userPaused.current) {
+    const stillness = playerStill(
+      lastState.current,
+      report.started,
+      answered.current,
+    );
+    if (stillness === "moving" || userPaused.current) {
       stalls.current = 0;
     } else {
       stalls.current += 1;
-      if (stalls.current >= SILENT_AFTER_TRIES && !muted) {
+      if (mustGoSilent(stillness, stalls.current) && !muted) {
         stalls.current = 0;
         steer("mute");
         steer("playVideo");
@@ -455,8 +448,11 @@ export function VideoPlayer({
             </span>
           ))}
           {active && muted && report.started && (
-            <span className="absolute top-36 rounded-full bg-black/50 px-3 py-1.5 text-sm font-semibold backdrop-blur">
-              🔇 Tippen für Ton
+            <span className="animate-sound-hint absolute top-[30%] flex items-center gap-3 rounded-full bg-amber-400 px-6 py-3.5 text-lg font-bold text-black shadow-[0_4px_24px_rgba(0,0,0,0.6)]">
+              <span className="text-2xl leading-none" aria-hidden>
+                🔊
+              </span>
+              Tippen für Ton
             </span>
           )}
           {fast && (

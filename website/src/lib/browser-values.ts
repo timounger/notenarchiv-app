@@ -13,6 +13,9 @@ import { useSyncExternalStore } from "react";
 /** The shuffle seed of this visit, fixed once it is first read. */
 let seed: number | null = null;
 
+/** Who follows the address hash, told when setAddressHash changes it. */
+const hashListeners = new Set<() => void>();
+
 /**
  * The random seed of this visit.
  *
@@ -41,7 +44,37 @@ export function reshuffle(): number {
  * @returns the id, an empty string without hash, or null during the prerender
  */
 export function useHashSongId(): string | null {
-  return useSyncExternalStore(subscribeHash, hashSongId, serverNull);
+  return useAddressHash();
+}
+
+/**
+ * The address hash, followed as it changes - also by the back button.
+ *
+ * @returns the hash without its `#`, or null during the prerender
+ */
+export function useAddressHash(): string | null {
+  return useSyncExternalStore(subscribeHash, addressHash, serverNull);
+}
+
+/**
+ * Sets the address hash without reloading or scrolling.
+ *
+ * @param hash - the new hash without its `#`; empty removes it
+ * @param how - "push" adds a step the back button goes back from,
+ *   "replace" changes the current one
+ */
+export function setAddressHash(hash: string, how: "push" | "replace"): void {
+  const url =
+    window.location.pathname +
+    window.location.search +
+    (hash === "" ? "" : `#${encodeURIComponent(hash)}`);
+  if (how === "push") {
+    window.history.pushState(null, "", url);
+  } else {
+    window.history.replaceState(null, "", url);
+  }
+  // Neither call fires an event of its own.
+  hashListeners.forEach((listener) => listener());
 }
 
 /**
@@ -61,14 +94,20 @@ function visitSeed(): number {
 }
 
 /** The hash without its `#`. */
-function hashSongId(): string {
+function addressHash(): string {
   return decodeURIComponent(window.location.hash.slice(1));
 }
 
-/** Follows changes of the address hash. */
+/** Follows changes of the address hash: links, back button, setAddressHash. */
 function subscribeHash(listener: () => void): () => void {
+  hashListeners.add(listener);
   window.addEventListener("hashchange", listener);
-  return () => window.removeEventListener("hashchange", listener);
+  window.addEventListener("popstate", listener);
+  return () => {
+    hashListeners.delete(listener);
+    window.removeEventListener("hashchange", listener);
+    window.removeEventListener("popstate", listener);
+  };
 }
 
 /** For values that do not change while the page is open. */

@@ -11,7 +11,7 @@ import type { ReactElement, ReactNode } from "react";
 import type { RatingDigest, SongDigest } from "@/lib/news";
 import { timeAgo } from "@/lib/social";
 import { ClubLogo } from "./club-logo";
-import { ChatHeader } from "./news-chat";
+import { ChatEnd, ChatHeader } from "./news-chat";
 
 /** Title of the group with the daily likes and ratings. */
 export const RATINGS_TITLE = "⭐ Bewertungen";
@@ -23,7 +23,8 @@ export const SONGS_TITLE = "🎵 Neue Musikstücke";
  * The text of a day's likes and ratings, without names.
  *
  * @param digest - the day's counts
- * @returns e.g. "Montag, 1. November: 3 neue Likes und 1 neue Bewertung"
+ * @returns e.g. "Montag, 1. November: 3 neue Likes und 1 neue Bewertung
+ *   von 2 Personen"
  */
 export function ratingText(digest: RatingDigest): string {
   const parts = [
@@ -34,7 +35,8 @@ export function ratingText(digest: RatingDigest): string {
         ? "1 neue Bewertung"
         : `${digest.ratings} neue Bewertungen`),
   ].filter((part) => part !== false);
-  return `${dayLabel(digest.day)}: ${parts.join(" und ")}`;
+  const people = digest.people === 1 ? "1 Person" : `${digest.people} Personen`;
+  return `${dayLabel(digest.day)}: ${parts.join(" und ")} von ${people}`;
 }
 
 /**
@@ -69,7 +71,7 @@ export function RatingChat({
   return (
     <DigestChat
       title={RATINGS_TITLE}
-      empty="Noch keine Nachrichten. Hier steht einmal am Tag, wie viele neue Likes und Bewertungen es gab - ohne Namen."
+      empty="Noch keine Nachrichten. Hier steht einmal am Tag, wie viele neue Likes und Bewertungen es gab und von wie vielen Personen - ohne Namen."
       onBack={onBack}
     >
       {digests.map((digest) => (
@@ -158,6 +160,7 @@ function DigestChat({
       <p className="text-xs text-white/40">
         Diese Nachrichten schreibt das Archiv selbst.
       </p>
+      <ChatEnd count={children.length} />
     </div>
   );
 }

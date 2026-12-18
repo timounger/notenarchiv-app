@@ -16,6 +16,23 @@ Versionsnummern: `Haupt.Neben.Fehler` - `1.2.3`
 - **Neben** (1.1.0): neue Funktionen.
 - **Fehler** (1.0.1): nur Korrekturen.
 
+## 1.1.0
+
+Regeln bleiben unverändert.
+
+- Play: Das erste Video nach dem Öffnen lädt nicht mehr endlos. Vor der
+  ersten Berührung startet es stumm, die erste Berührung schaltet den Ton ein
+- Play: Beim schnellen Durchscrollen geht der Ton nicht mehr ständig aus -
+  ein Video, das noch lädt, schaltet den Feed nicht mehr stumm
+- Play: Der Hinweis **🔊 Tippen für Ton** ist größer und deutlicher sichtbar
+- Posteingang: **⭐ Bewertungen** nennt zu den Likes und Bewertungen eines
+  Tages auch, von wie vielen Personen sie stammen - weiter ohne Namen
+- Posteingang: Die Chats sind nach der neuesten Nachricht sortiert, der
+  zuletzt aktive steht oben
+- Posteingang: Ein geöffneter Chat zeigt gleich die neueste Nachricht unten
+- Posteingang: Die Zurück-Taste im Chat führt zur Chat-Übersicht statt
+  zurück zu Play
+
 ## 1.0.1
 
 Regeln bleiben unverändert.

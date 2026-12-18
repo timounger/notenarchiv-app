@@ -7,14 +7,18 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import { useArchive } from "@/lib/archive-store";
+import { setAddressHash, useAddressHash } from "@/lib/browser-values";
 import {
+  groupOrder,
+  inboxGroup,
   markSeen,
   newsItems,
   ratingDigests,
   songDigests,
   useLastSeen,
+  type InboxGroup,
 } from "@/lib/news";
 import { timeAgo } from "@/lib/social";
 import {
@@ -30,9 +34,6 @@ import { GroupCard, NEWS_TITLE, NewsChat } from "./news-chat";
 
 /** Longest comment shown in full; the rest is cut. */
 const MAX_TEXT = 140;
-
-/** The groups at the top of the inbox. */
-type Group = "news" | "ratings" | "songs";
 
 /**
  * Renders the inbox.
@@ -58,7 +59,10 @@ export function InboxView(): ReactElement {
     lastRating?.at ?? 0,
     lastSongs?.at ?? 0,
   );
-  const [open, setOpen] = useState<Group | null>(null);
+  // The open group lives in the address, see inboxGroup.
+  const open = inboxGroup(useAddressHash());
+  // Whether this page opened the group - then going back is a browser step.
+  const openedHere = useRef(false);
   // What was new when the page opened, kept while it is open.
   const [seenBefore, setSeenBefore] = useState<number | null>(null);
   if (seenBefore === null && lastSeen > 0) {
@@ -74,7 +78,50 @@ export function InboxView(): ReactElement {
     }
   }, [archive.ready, newest, seenBefore]);
 
-  const back = () => setOpen(null);
+  // The overview starts at its top again, not where the chat was scrolled.
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (open === null) {
+      top.current?.scrollIntoView({ block: "start" });
+    }
+  }, [open]);
+
+  const openGroup = (group: InboxGroup) => {
+    openedHere.current = true;
+    setAddressHash(group, "push");
+  };
+  // The arrow in the chat does what the browser's back button does - unless
+  // the chat was opened by its address, where that would leave the inbox.
+  // What each group's card shows in the overview.
+  const cards = {
+    news: {
+      title: NEWS_TITLE,
+      preview: lastNews?.text,
+      last: lastNews?.at,
+      unread: archive.announcements.some((message) => isNew(message.at)),
+    },
+    ratings: {
+      title: RATINGS_TITLE,
+      preview: lastRating && ratingText(lastRating),
+      last: lastRating?.at,
+      unread: isNew(lastRating?.at),
+    },
+    songs: {
+      title: SONGS_TITLE,
+      preview: lastSongs && songsText(lastSongs),
+      last: lastSongs?.at,
+      unread: isNew(lastSongs?.at),
+    },
+  };
+
+  const back = () => {
+    if (openedHere.current) {
+      openedHere.current = false;
+      window.history.back();
+    } else {
+      setAddressHash("", "replace");
+    }
+  };
   let content: ReactElement;
   switch (open) {
     case "news":
@@ -118,32 +165,18 @@ export function InboxView(): ReactElement {
           </div>
 
           <div className="space-y-2">
-            <GroupCard
-              title={NEWS_TITLE}
-              preview={lastNews?.text}
-              last={lastNews?.at}
-              unread={archive.announcements.some((message) =>
-                isNew(message.at),
-              )}
-              now={now}
-              onOpen={() => setOpen("news")}
-            />
-            <GroupCard
-              title={RATINGS_TITLE}
-              preview={lastRating && ratingText(lastRating)}
-              last={lastRating?.at}
-              unread={isNew(lastRating?.at)}
-              now={now}
-              onOpen={() => setOpen("ratings")}
-            />
-            <GroupCard
-              title={SONGS_TITLE}
-              preview={lastSongs && songsText(lastSongs)}
-              last={lastSongs?.at}
-              unread={isNew(lastSongs?.at)}
-              now={now}
-              onOpen={() => setOpen("songs")}
-            />
+            {groupOrder({
+              news: cards.news.last,
+              ratings: cards.ratings.last,
+              songs: cards.songs.last,
+            }).map((group) => (
+              <GroupCard
+                key={group}
+                {...cards[group]}
+                now={now}
+                onOpen={() => openGroup(group)}
+              />
+            ))}
           </div>
 
           {archive.ready && items.length === 0 && (
@@ -186,7 +219,9 @@ export function InboxView(): ReactElement {
   }
 
   return (
-    <div className="mx-auto w-full max-w-xl space-y-4 px-4 py-6">{content}</div>
+    <div ref={top} className="mx-auto w-full max-w-xl space-y-4 px-4 py-6">
+      {content}
+    </div>
   );
 }
 

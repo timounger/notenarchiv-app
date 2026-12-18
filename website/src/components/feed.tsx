@@ -24,6 +24,7 @@ import { clearPlayQueue, queuedFor } from "@/lib/archive-view";
 import { reshuffle, useHashSongId, useVisitSeed } from "@/lib/browser-values";
 import { categories, type Category } from "@/lib/library";
 import { mediaFor } from "@/lib/media";
+import { soundAllowedAtStart } from "@/lib/playback";
 import { NO_RATING } from "@/lib/ratings";
 import { FEED_TABS, rankFeed, type FeedTab } from "@/lib/recommend";
 import { isShown, useSettings, type ShowFilter } from "@/lib/settings";
@@ -88,9 +89,13 @@ export function Feed(): ReactElement {
   const [choice, setChoice] = useState<FeedChoice>({ tab: "forYou" });
   const [frozen, setFrozen] = useState<readonly Song[] | null>(null);
   const [active, setActive] = useState(0);
-  // Sound is on; only a browser that blocks it before the first touch makes
-  // the feed start silent, see VideoPlayer's onSoundBlocked.
-  const [muted, setMuted] = useState(false);
+  // Silent until the page was touched - browsers refuse to start a video with
+  // sound before, see soundAllowedAtStart. The first touch turns it on.
+  const [muted, setMuted] = useState(
+    () =>
+      typeof navigator === "undefined" ||
+      !soundAllowedAtStart(navigator.userActivation),
+  );
   const [shownHash, setShownHash] = useState<string | null>(null);
   // Where the order came from when not from a tab: the archive or a search.
   const [queueLabel, setQueueLabel] = useState<string | null>(null);

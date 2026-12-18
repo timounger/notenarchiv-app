@@ -6,7 +6,7 @@
  */
 "use client";
 
-import { useState, type ReactElement } from "react";
+import { useEffect, useRef, useState, type ReactElement } from "react";
 import {
   deleteAnnouncement,
   editAnnouncement,
@@ -268,6 +268,7 @@ export function NewsChat({
           Nur die Verwaltung schreibt hier.
         </p>
       )}
+      <ChatEnd count={messages.length} />
     </div>
   );
 }
@@ -299,4 +300,22 @@ export function ChatHeader({
       <h1 className="truncate text-xl font-black tracking-tight">{title}</h1>
     </div>
   );
+}
+
+/**
+ * The end of an open group, scrolled into view - the newest message is at
+ * the bottom, as in any chat.
+ *
+ * @param props - how many messages the group shows
+ * @returns an empty marker, placed last in the group
+ * @remarks
+ * Scrolls when the group opens and whenever a message comes or goes, so a
+ * message just sent shows at once.
+ */
+export function ChatEnd({ count }: { readonly count: number }): ReactElement {
+  const end = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    end.current?.scrollIntoView({ block: "end" });
+  }, [count]);
+  return <div ref={end} />;
 }
