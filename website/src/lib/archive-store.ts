@@ -30,7 +30,8 @@
  *
  * Without a configured Firebase project the same state lives in this
  * browser's localStorage instead - only nobody else sees it. The pieces
- * themselves come from the database only, so the archive is empty then.
+ * themselves come from the database only, so the archive is empty then -
+ * except in the public demo, which brings its own (see demo.ts).
  */
 import { useSyncExternalStore } from "react";
 import {
@@ -39,6 +40,7 @@ import {
   type Catalog,
   type CatalogEntry,
 } from "./catalog";
+import { DEMO, demoCatalog } from "./demo";
 import { isFirebaseConfigured } from "./firebase-config";
 import { readStored, storageKey, writeStored } from "./local-store";
 import { visibleSongs } from "./library";
@@ -548,6 +550,9 @@ async function start(): Promise<void> {
   if (BUILD_MAINTENANCE) {
     // The maintenance build stays away from the database altogether.
     update({ ready: true });
+  } else if (DEMO) {
+    setCatalog(await demoCatalog());
+    startLocal("local");
   } else if (isFirebaseConfigured()) {
     try {
       const { database, signIn } = await import("./firebase-app");

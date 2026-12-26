@@ -23,6 +23,20 @@
       "group": { "kind": "build", "isDefault": true }
     },
     {
+      "label": "Demo starten",
+      "detail": "Wie Starten, aber mit den Beispielstücken der öffentlichen Demo",
+      "icon": { "id": "device-mobile" },
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/website",
+        "env": { "NEXT_PUBLIC_DEMO": "true" }
+      },
+      "isBackground": true,
+      "problemMatcher": [],
+      "runOptions": { "instanceLimit": 1 }
+    },
+    {
       "label": "Alles prüfen (vor dem Push)",
       "detail": "Lint, Format, Typen, Tests und Build - stoppt beim ersten Fehler",
       "icon": { "id": "checklist" },

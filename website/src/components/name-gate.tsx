@@ -10,6 +10,7 @@ import { useState, type ReactElement } from "react";
 import { identify } from "@/lib/archive-store";
 import { useHydrated } from "@/lib/browser-values";
 import { CLUB } from "@/lib/club";
+import { DEMO, DEMO_NAME } from "@/lib/demo";
 import { MAX_NAME_PART, personId } from "@/lib/person";
 import { useSettings } from "@/lib/settings";
 import { ClubLogo } from "./club-logo";
@@ -27,8 +28,12 @@ import { ClubLogo } from "./club-logo";
 export function NameGate(): ReactElement | null {
   const hydrated = useHydrated();
   const settings = useSettings();
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
+  const [firstName, setFirstName] = useState<string>(
+    DEMO ? DEMO_NAME.firstName : "",
+  );
+  const [lastName, setLastName] = useState<string>(
+    DEMO ? DEMO_NAME.lastName : "",
+  );
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   // The admin page works without a name: nothing there is stored under it.
@@ -66,8 +71,9 @@ export function NameGate(): ReactElement | null {
           <ClubLogo className="mx-auto size-24" />
           <h1 className="text-2xl font-black">Willkommen im {CLUB.appName}</h1>
           <p className="text-sm text-white/60">
-            Wie heißt du? Mit deinem Namen gehören deine Bewertungen, Likes und
-            Kommentare auf Handy, Tablet und PC zusammen.
+            {DEMO
+              ? "Das ist eine Demo zum Ausprobieren. Bewertungen, Likes und Kommentare bleiben nur in deinem Browser."
+              : "Wie heißt du? Mit deinem Namen gehören deine Bewertungen, Likes und Kommentare auf Handy, Tablet und PC zusammen."}
           </p>
         </div>
         <label className="block space-y-1">
@@ -105,7 +111,9 @@ export function NameGate(): ReactElement | null {
           {busy ? "Einen Moment ..." : "Los geht's"}
         </button>
         <p className="text-center text-xs text-white/40">
-          Bitte auf jedem Gerät genau gleich schreiben.
+          {DEMO
+            ? "Der Name ist nur ein Beispiel, du kannst ihn so lassen."
+            : "Bitte auf jedem Gerät genau gleich schreiben."}
         </p>
       </form>
     </div>

@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useState, type ReactElement } from "react";
 import { addSong, useArchive } from "@/lib/archive-store";
 import type { Song } from "@/lib/song";
+import { DEMO } from "@/lib/demo";
 import { ModeNotice } from "./mode-notice";
 import { SongForm } from "./song-form";
 
@@ -67,7 +68,9 @@ export function AddSongView(): ReactElement {
       <p className="text-white/70">
         {archive.mode === "starting"
           ? "Verbinde ..."
-          : "Neue Stücke lassen sich nur mit Verbindung zur Datenbank hinzufügen."}
+          : DEMO
+            ? "In der Demo lassen sich keine Stücke hinzufügen. Im Archiv eines Vereins kann das hier jeder Musiker."
+            : "Neue Stücke lassen sich nur mit Verbindung zur Datenbank hinzufügen."}
       </p>
     );
   } else {

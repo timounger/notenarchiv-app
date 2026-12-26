@@ -6,6 +6,9 @@ Das Notenarchiv als Web-App im TikTok-Stil: durch die Stücke swipen,
 Ausschnitte anhören und mit 1-5 Sternen bewerten. Dazu eine Archiv-Liste mit
 Suche, Filter nach Sparte und Anlass und Sortierung nach Beliebtheit.
 
+**[Demo ausprobieren](https://timounger.github.io/notenarchiv-app/)** - mit
+Beispielstücken, ohne Anmeldung. Bewertungen bleiben nur im eigenen Browser.
+
 ## Versionen und Vereine
 
 Dieses Repository (**`notenarchiv-app`**) ist die **App**. Jeder Verein hat ein eigenes, kleines
@@ -275,8 +278,8 @@ gesperrt) - per Schalter in Firebase oder per GitHub Action, siehe
 - `.github/workflows/github-ci.yml` prüft bei jedem Push auf `main` (Lint,
   Typen, Tests, Build mit dem Beispielverein) und legt bei einer neuen
   Versionsnummer in `website/package.json` automatisch Tag und Release an
-  (siehe [docs/versionen.md](docs/versionen.md)). Eine Seite veröffentlicht
-  dieses Repository nicht.
+  (siehe [docs/versionen.md](docs/versionen.md)). Außerdem veröffentlicht er
+  die Demo. Ihre Stücke stehen in `website/demo/catalog.json`.
 - `.github/workflows/verein-seite.yml` und `verein-videos.yml` rufen die
   Vereins-Repositorys auf: Seite bauen und veröffentlichen, nachts die
   Video-Höhepunkte eintragen. Siehe [docs/neuer-verein.md](docs/neuer-verein.md).

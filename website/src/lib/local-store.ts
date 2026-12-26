@@ -4,6 +4,8 @@
  * @module
  */
 
+import { DEMO } from "./demo";
+
 /**
  * Prefix of every key this app writes.
  *
@@ -11,9 +13,10 @@
  * All GitHub Pages project sites of an account share one origin
  * (`<account>.github.io`), and localStorage is scoped per origin - so without a
  * prefix this app would read and overwrite the data of unrelated projects on
- * the same account. Everything therefore lives below one namespace.
+ * the same account. Everything therefore lives below one namespace. The
+ * public demo has its own, so it leaves a real archive's data alone.
  */
-const STORAGE_NAMESPACE = "notenarchiv-app";
+const STORAGE_NAMESPACE = DEMO ? "notenarchiv-demo" : "notenarchiv-app";
 
 /** Separator between the namespace and the key parts. */
 const KEY_SEPARATOR = "/";
