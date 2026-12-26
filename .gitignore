@@ -7,17 +7,12 @@ CLAUDE.md
 __pycache__/
 *.pyc
 
-# Rust
-website/tools/excel-report-rs/target
-
 # website
 website/node_modules
 website/.next
 website/out
 website/build
 website/dist
-website/dist-app
-website/electron/bin
 website/.env*.local
 website/.env
 website/.vercel
@@ -27,9 +22,6 @@ website/*.tsbuildinfo
 website/next-env.d.ts
 website/docs/api
 website/.lighthouseci
-
-# other
-game_instructions
 
 # copies of the club's files, made by scripts/sync-verein.mjs from website/verein
 website/public/logo.png

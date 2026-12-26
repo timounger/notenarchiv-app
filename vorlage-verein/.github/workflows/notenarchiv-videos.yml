@@ -21,9 +21,9 @@ concurrency:
 
 jobs:
   details:
-    uses: KONTO/notenarchiv-app/.github/workflows/verein-videos.yml@v1.0.1
+    uses: KONTO/notenarchiv-app/.github/workflows/verein-videos.yml@v1.1.1
     with:
       app-repository: KONTO/notenarchiv-app
-      version: v1.0.1
+      version: v1.1.1
     secrets:
       ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}

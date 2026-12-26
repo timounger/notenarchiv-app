@@ -35,7 +35,7 @@ Kurz: erst die Tools laufen lassen, inhaltliche Konventionen nach dem Google-Gui
 | Was                                                    | Stil               | Beispiel                       |
 | ------------------------------------------------------ | ------------------ | ------------------------------ |
 | Variablen, Funktionen, Parameter, Methoden, Properties | `camelCase`        | `doorsOf`, `createGame`        |
-| Klassen, Typen, Interfaces, Enums, React-Komponenten   | `PascalCase`       | `GameState`, `DrecksauGame`    |
+| Klassen, Typen, Interfaces, Enums, React-Komponenten   | `PascalCase`       | `Song`, `SongCard`             |
 | Echte Konstanten (modul-weit, unveränderlich)          | `UPPER_SNAKE_CASE` | `MAX_STARS`, `CITY_TILES`      |
 | Dateinamen                                             | `kebab-case`       | `use-gta-game.ts`              |
 
@@ -179,7 +179,7 @@ sind vor der Direktive erlaubt):
 
 ```ts
 /**
- * The board, the hand and the log: one screen of Drecksau.
+ * One song in the feed: video, rating and comments.
  * @module
  */
 "use client";

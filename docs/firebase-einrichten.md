@@ -145,7 +145,7 @@ firebaseConfig") - oder selbst eintragen:
 ## Schritt 8 - Testen
 
 1. `start.bat` ausführen (oder den laufenden Server neu laden).
-2. Die App öffnet sich unter <http://localhost:3010>.
+2. Die App öffnet sich unter <http://localhost:3000>.
 3. Der Hinweis "Lokaler Modus" darf **nicht** mehr erscheinen.
 4. Namen eingeben, ein Stück bewerten und einen Kommentar schreiben.
 5. In der Firebase-Konsole unter **Realtime Database** -> Reiter **Daten**

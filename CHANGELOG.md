@@ -16,6 +16,15 @@ Versionsnummern: `Haupt.Neben.Fehler` - `1.2.3`
 - **Neben** (1.1.0): neue Funktionen.
 - **Fehler** (1.0.1): nur Korrekturen.
 
+## 1.1.1
+
+Regeln bleiben unverändert.
+
+- Sicherheitsupdates der verwendeten Pakete (unter anderem Next.js 16.4.5 und
+  Firebase 12.19.0)
+- Die Seiten der Vereine werden mit Node.js 24 gebaut (bisher 20)
+- Der Code steht jetzt unter der MIT-Lizenz
+
 ## 1.1.0
 
 Regeln bleiben unverändert.

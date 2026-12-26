@@ -17,9 +17,9 @@ echo   Notenarchiv - Dev Server Launcher
 echo ============================================
 echo.
 
-REM === Eigener Port, damit andere Projekte (z.B. Drecksau auf 3000) parallel laufen ===
+REM === Port des Dev-Servers - was dort schon laeuft, wird beendet ===
 REM === Muss zu "dev" in website\package.json passen ===
-set "PORT=3010"
+set "PORT=3000"
 
 REM === Pruefen ob bereits ein Prozess auf dem Port laeuft ===
 REM === (Get-NetTCPConnection statt netstat: netstat schreibt auf deutschem ===

@@ -1,5 +1,7 @@
 # Notenarchiv
 
+![Notenarchiv - die Web-App für Musikvereine: Stücke anhören und bewerten](.github/social-preview.png)
+
 Das Notenarchiv als Web-App im TikTok-Stil: durch die Stücke swipen,
 Ausschnitte anhören und mit 1-5 Sternen bewerten. Dazu eine Archiv-Liste mit
 Suche, Filter nach Sparte und Anlass und Sortierung nach Beliebtheit.
@@ -22,11 +24,11 @@ die Seite.
 ## Starten
 
 1. `install.bat` (einmalig)
-2. `start.bat` - öffnet <http://localhost:3010>
+2. `start.bat` - öffnet <http://localhost:3000>
 
 ## Aufbau
 
-Architektur wie bei Drecksau: Next.js als statischer Export (GitHub Pages),
+Architektur: Next.js als statischer Export (GitHub Pages),
 Tailwind, Firebase Realtime Database mit anonymem Login. Coding-Regeln:
 [docs/coding-rules.md](docs/coding-rules.md).
 
@@ -278,3 +280,8 @@ gesperrt) - per Schalter in Firebase oder per GitHub Action, siehe
 - `.github/workflows/verein-seite.yml` und `verein-videos.yml` rufen die
   Vereins-Repositorys auf: Seite bauen und veröffentlichen, nachts die
   Video-Höhepunkte eintragen. Siehe [docs/neuer-verein.md](docs/neuer-verein.md).
+
+## Lizenz
+
+Der Code steht unter der [MIT-Lizenz](LICENSE). Logos, Stücklisten und
+andere Inhalte der Vereine gehören nicht dazu.
